@@ -1,25 +1,19 @@
 import { Request, Response } from 'express';
-import { UserService } from '../services/user.service';
+import User from '../models/user.model';
 
-const userService = new UserService();
-
-export class UserController {
-  async register(req: Request, res: Response) {
-    try {
-      const user = await userService.register(req.body);
-      res.status(201).json({ user });
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
+export const createUser = async (req: Request, res: Response) => {
+  try {
+    const { name, email } = req.body;
+    if (!name || !email) {
+      return res.status(400).json({ message: 'Name and email are required' });
     }
-  }
 
-  async login(req: Request, res: Response) {
-    try {
-      const { email, password } = req.body;
-      const data = await userService.login(email, password);
-      res.status(200).json(data);
-    } catch (err: any) {
-      res.status(400).json({ error: err.message });
-    }
+    const user = new User({ name, email });
+    await user.save();
+
+    return res.status(201).json(user);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: 'Internal server error' });
   }
-}
+};
